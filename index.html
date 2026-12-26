@@ -3,27 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Apex Football Universe</title>
+    <title>Apex Football Universe Pro</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
     <style>
         :root {
-            --primary: #1a1a1a;
-            --secondary: #2d2d2d;
+            --bg-dark: #0a0a0c;
+            --panel-bg: #16161e;
             --accent: #00ff88;
-            --text: #ffffff;
-            --danger: #ff4444;
-            --club-main: #00ff88;
-            --club-sec: #ffffff;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --club-primary: #00ff88;
+            --club-secondary: #ffffff;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { 
-            margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-            background: var(--primary); color: var(--text); 
+            margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: var(--bg-dark); color: var(--text-main); 
             overflow: hidden; height: 100vh; width: 100vw;
         }
 
-        /* UI Layers */
+        /* Layout */
         #game-container { position: relative; height: 100%; width: 100%; }
         .screen { 
             position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
@@ -32,69 +32,71 @@
         }
         .screen.active { display: flex; }
 
-        /* Premium UI Elements */
-        .card { 
-            background: var(--secondary); border-radius: 15px; padding: 15px; 
-            margin-bottom: 15px; border-left: 5px solid var(--club-main);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        /* UI Components */
+        .glass-panel { 
+            background: var(--panel-bg); border-radius: 12px; padding: 16px; 
+            margin-bottom: 16px; border: 1px solid #2d2d3d;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         }
         .btn { 
-            background: var(--club-main); color: #000; border: none; 
-            padding: 12px 20px; border-radius: 10px; font-weight: bold; 
-            cursor: pointer; font-size: 16px; width: 100%; margin-top: 10px;
+            background: var(--club-primary); color: #000; border: none; 
+            padding: 14px; border-radius: 8px; font-weight: 800; 
+            cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 1px;
         }
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; font-size: 12px; opacity: 0.7; margin-bottom: 5px; }
-        .input-group input, .input-group select { 
-            width: 100%; padding: 12px; border-radius: 8px; border: none; 
-            background: #444; color: white; font-size: 16px; 
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 11px; color: var(--text-dim); margin-bottom: 4px; text-transform: uppercase; }
+        .input-group input { 
+            width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #333; 
+            background: #000; color: white; font-size: 16px;
         }
 
-        /* Bottom Nav */
+        /* Tactical Board */
+        #tactics-canvas { 
+            width: 100%; height: 400px; background: #1a4d1a; 
+            border-radius: 12px; border: 3px solid #fff; 
+            display: block; margin: 0 auto;
+        }
+
+        /* Navigation */
         #bottom-nav { 
-            position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; 
-            background: #111; display: none; grid-template-columns: repeat(5, 1fr); 
-            border-top: 1px solid #333; z-index: 1000;
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; 
+            background: #000; display: none; grid-template-columns: repeat(4, 1fr); 
+            border-top: 1px solid #222; z-index: 1000;
         }
         .nav-item { 
             display: flex; flex-direction: column; align-items: center; 
-            justify-content: center; font-size: 10px; color: #888; cursor: pointer;
+            justify-content: center; font-size: 11px; color: #666;
         }
-        .nav-item.active { color: var(--club-main); }
+        .nav-item.active { color: var(--club-primary); }
         .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; }
 
-        /* Club Creator Specifics */
-        #logo-preview, #jersey-preview { 
-            width: 120px; height: 120px; background: #333; 
-            margin: 10px auto; border-radius: 10px; display: flex; 
-            align-items: center; justify-content: center;
-        }
-
-        /* Match View */
+        /* Match Overlay */
         #match-viewport { 
             position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
-            z-index: 500; display: none; background: #228B22;
+            z-index: 500; display: none; background: #000;
         }
         #match-ui { 
             position: absolute; top: 0; left: 0; width: 100%; padding: 20px; 
             pointer-events: none; z-index: 600;
         }
         .scoreboard { 
-            background: rgba(0,0,0,0.7); padding: 10px 20px; border-radius: 30px; 
+            background: rgba(0,0,0,0.85); padding: 12px 24px; border-radius: 8px; 
             display: flex; justify-content: space-between; align-items: center; 
-            font-weight: bold; font-size: 20px; pointer-events: auto;
+            font-weight: 800; font-size: 22px; border: 1px solid var(--club-primary);
+            pointer-events: auto;
         }
         #commentary-box { 
             position: absolute; bottom: 100px; left: 20px; right: 20px; 
-            background: rgba(0,0,0,0.8); padding: 15px; border-radius: 10px; 
-            font-style: italic; color: #ddd; pointer-events: auto;
+            background: rgba(0,0,0,0.9); padding: 15px; border-radius: 12px; 
+            color: #fff; border-left: 4px solid var(--club-primary);
+            font-size: 14px; pointer-events: auto;
         }
 
-        /* Tables & Lists */
-        .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .data-table th { text-align: left; opacity: 0.6; padding: 8px; }
-        .data-table td { padding: 8px; border-bottom: 1px solid #333; }
-        .player-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #333; margin-bottom: 5px; border-radius: 8px; }
+        .player-card {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; background: #1f1f2e; margin-bottom: 8px; border-radius: 8px;
+            border-left: 3px solid var(--club-primary);
+        }
     </style>
 </head>
 <body>
@@ -102,97 +104,90 @@
 <div id="game-container">
     <!-- Screen: Setup -->
     <div id="screen-setup" class="screen active">
-        <h1 style="text-align:center">Create Your Legacy</h1>
-        <div class="card">
+        <h1 style="text-align:center; font-weight: 900;">APEX UNIVERSE</h1>
+        <div class="glass-panel">
             <div class="input-group">
                 <label>Club Name</label>
-                <input type="text" id="setup-name" value="Apex FC">
+                <input type="text" id="setup-name" value="Dynasty FC">
             </div>
             <div class="input-group">
-                <label>Nickname</label>
-                <input type="text" id="setup-nick" value="The Titans">
-            </div>
-            <div class="input-group">
-                <label>Primary Color</label>
+                <label>Club Primary Color</label>
                 <input type="color" id="setup-color1" value="#00ff88" onchange="updatePreview()">
             </div>
             <div class="input-group">
-                <label>Secondary Color</label>
+                <label>Club Secondary Color</label>
                 <input type="color" id="setup-color2" value="#ffffff" onchange="updatePreview()">
             </div>
-            <div id="logo-preview"></div>
-            <div id="jersey-preview"></div>
-            <button class="btn" onclick="startGame()">Establish Club</button>
+            <button class="btn" onclick="startGame()">Launch Career</button>
         </div>
     </div>
 
     <!-- Screen: Home -->
     <div id="screen-home" class="screen">
-        <h2 id="home-club-title">My Club</h2>
-        <div class="card">
-            <div id="home-status">Next Match: vs Rival City</div>
-            <div style="font-size: 24px; margin: 10px 0;" id="home-balance">$10,000,000</div>
-            <button class="btn" onclick="triggerMatch()">Play Next Match</button>
+        <div style="display:flex; justify-content: space-between; align-items: center;">
+            <h2 id="home-club-name">My Club</h2>
+            <span id="home-money" style="color:var(--accent); font-weight:bold">$0</span>
         </div>
-        <h3>League Table</h3>
-        <div class="card" id="league-table-container"></div>
+        <div class="glass-panel">
+            <h3>Upcoming Match</h3>
+            <p id="next-opponent" style="font-size: 18px; margin: 10px 0;">Loading...</p>
+            <button class="btn" onclick="triggerMatch()">Kick Off</button>
+        </div>
+        <h3>League Standings</h3>
+        <div class="glass-panel" id="league-table"></div>
     </div>
 
     <!-- Screen: Squad -->
     <div id="screen-squad" class="screen">
-        <h2>First Team</h2>
+        <h2>Tactical Board</h2>
+        <canvas id="tactics-canvas"></canvas>
+        <h3 style="margin-top:20px">Player Roster</h3>
         <div id="squad-list"></div>
     </div>
 
-    <!-- Screen: Transfers -->
-    <div id="screen-transfers" class="screen">
+    <!-- Screen: Market -->
+    <div id="screen-market" class="screen">
         <h2>Transfer Market</h2>
-        <div class="card">
-            <p>Available Free Agents</p>
-            <div id="transfer-list"></div>
-        </div>
+        <div id="market-list"></div>
     </div>
 
     <!-- Screen: Club -->
     <div id="screen-club" class="screen">
-        <h2>Club Office</h2>
-        <div class="card">
-            <h3>Club Details</h3>
-            <p id="club-details-text"></p>
+        <h2>Club Headquarters</h2>
+        <div class="glass-panel">
+            <p id="club-info"></p>
+            <button class="btn" style="background:var(--danger); color:white" onclick="resetGame()">Reset Save</button>
         </div>
-        <button class="btn" style="background: var(--danger); color: white;" onclick="resetGame()">Reset Save</button>
-        <button class="btn" onclick="exportSave()">Export Save Data</button>
     </div>
 
-    <!-- Match View -->
+    <!-- 3D Match -->
     <div id="match-viewport">
         <div id="match-ui">
             <div class="scoreboard">
-                <span id="score-home">Home 0</span>
-                <span id="match-timer">0'</span>
-                <span id="score-away">Away 0</span>
+                <span id="score-home">HOME 0</span>
+                <span id="match-time">0'</span>
+                <span id="score-away">AWAY 0</span>
             </div>
-            <div id="commentary-box">Welcome to the match! Kick-off soon...</div>
+            <div id="commentary-box">The referee blows the whistle! We are underway.</div>
         </div>
     </div>
 
-    <!-- Navigation -->
     <nav id="bottom-nav">
         <div class="nav-item active" onclick="showScreen('home')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-            Home
+            HOME
         </div>
         <div class="nav-item" onclick="showScreen('squad')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            Squad
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+            SQUAD
         </div>
-        <div class="nav-item" onclick="showScreen('transfers')">
+        <div class="nav-item" onclick="showScreen('market')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            Market
+            MARKET
         </div>
         <div class="nav-item" onclick="showScreen('club')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
-            Club
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+            CLUB
         </div>
     </nav>
 </div>
@@ -203,330 +198,304 @@ let G = {
     userClub: null,
     clubs: [],
     players: [],
-    league: [],
+    money: 15000000,
     season: 1,
-    money: 10000000,
     currentScreen: 'setup'
 };
 
-const POSITIONS = ['GK', 'DEF', 'MID', 'ATT'];
-const NAMES = ['Kaelen', 'Zoran', 'Liora', 'Marek', 'Soren', 'Talia', 'Jiro', 'Elian', 'Veda', 'Kael', 'Oryn', 'Nyx', 'Bael', 'Syla', 'Koda', 'Runa', 'Finn', 'Mira', 'Tarek', 'Zale'];
-const SURNAMES = ['Storm', 'Ironwood', 'Vane', 'Kross', 'Solis', 'Thorne', 'Lune', 'Hollow', 'Vale', 'Sunder', 'Nightshade', 'Aethel', 'Void', 'Gale', 'Oaks'];
+const POSITIONS = {
+    GK: { x: 0.1, y: 0.5 },
+    DEF: { x: 0.3, y: 0.5 },
+    MID: { x: 0.5, y: 0.5 },
+    ATT: { x: 0.8, y: 0.5 }
+};
 
-/** INITIALIZATION **/
+const NAMES = ['Leo', 'Kai', 'Zane', 'Hugo', 'Milo', 'Sloan', 'Axel', 'Ryder', 'Kian', 'Enzo', 'Luca', 'Nico', 'Arlo', 'Finn', 'Ezra'];
+const SURNAMES = ['Vance', 'Kross', 'Storm', 'Vale', 'Thorne', 'Solis', 'Lune', 'Gale', 'Iron', 'Hollow'];
+
+/** CORE FUNCTIONS **/
 function updatePreview() {
     const c1 = document.getElementById('setup-color1').value;
-    const c2 = document.getElementById('setup-color2').value;
-    document.documentElement.style.setProperty('--club-main', c1);
-    document.documentElement.style.setProperty('--club-sec', c2);
-
-    document.getElementById('logo-preview').innerHTML = `<svg width="80" height="80" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="${c1}" stroke-width="5" fill="none"/><text x="50%" y="55%" text-anchor="middle" fill="${c1}" font-weight="bold" font-size="20">APEX</text></svg>`;
-    document.getElementById('jersey-preview').innerHTML = `<svg width="80" height="80" viewBox="0 0 100 100"><path d="M30 20 L70 20 L80 50 L70 80 L30 80 L20 50 Z" fill="${c1}" stroke="${c2}" stroke-width="3"/><rect x="40" y="20" width="20" height="60" fill="${c2}" opacity="0.3"/></svg>`;
+    document.documentElement.style.setProperty('--club-primary', c1);
 }
 
 function generatePlayer(clubId) {
-    const pos = POSITIONS[Math.floor(Math.random() * POSITIONS.length)];
-    const rating = Math.floor(Math.random() * 25) + 60;
+    const posKeys = Object.keys(POSITIONS);
+    const pos = posKeys[Math.floor(Math.random() * posKeys.length)];
+    const rat = Math.floor(Math.random() * 20) + 65;
     return {
         id: Math.random().toString(36).substr(2, 9),
-        name: NAMES[Math.floor(Math.random() * NAMES.length)] + " " + SURNAMES[Math.floor(Math.random() * SURNAMES.length)],
-        age: Math.floor(Math.random() * 15) + 17,
+        name: NAMES[Math.floor(Math.random()*NAMES.length)] + " " + SURNAMES[Math.floor(Math.random()*SURNAMES.length)],
         pos: pos,
-        rating: rating,
-        potential: rating + Math.floor(Math.random() * 15),
-        value: (rating ** 2) * 1000,
-        wage: rating * 100,
-        clubId: clubId,
-        fitness: 100
+        rating: rat,
+        value: rat * rat * 1000,
+        clubId: clubId
     };
-}
-
-function generateUniverse() {
-    G.clubs = [];
-    G.players = [];
-    
-    for(let i=0; i<32; i++) {
-        const club = {
-            id: 'club_' + i,
-            name: 'FC ' + NAMES[i % NAMES.length] + ' ' + SURNAMES[i % SURNAMES.length],
-            points: 0,
-            gd: 0,
-            wins: 0,
-            losses: 0,
-            draws: 0,
-            color: '#' + Math.floor(Math.random()*16777215).toString(16)
-        };
-        G.clubs.push(club);
-        
-        for(let p=0; p<22; p++) {
-            G.players.push(generatePlayer(club.id));
-        }
-    }
 }
 
 function startGame() {
     const name = document.getElementById('setup-name').value;
-    const c1 = document.getElementById('setup-color1').value;
-    const c2 = document.getElementById('setup-color2').value;
-
     G.userClub = {
-        id: 'user_club',
+        id: 'user',
         name: name,
-        nick: document.getElementById('setup-nick').value,
-        color1: c1,
-        color2: c2,
-        points: 0,
-        gd: 0,
-        wins: 0,
-        losses: 0,
-        draws: 0
+        color: document.getElementById('setup-color1').value,
+        points: 0, gd: 0, w: 0, l: 0, d: 0
     };
 
-    generateUniverse();
-    G.clubs.push(G.userClub);
-    
-    // Generate User Squad
-    for(let p=0; p<22; p++) {
-        G.players.push(generatePlayer('user_club'));
+    // Create World
+    for(let i=0; i<31; i++) {
+        G.clubs.push({
+            id: 'cpu_'+i,
+            name: 'FC ' + NAMES[i%NAMES.length] + ' ' + SURNAMES[i%SURNAMES.length],
+            color: '#' + Math.floor(Math.random()*16777215).toString(16),
+            points: 0, gd: 0, w: 0, l: 0, d: 0
+        });
     }
+    G.clubs.push(G.userClub);
 
-    saveGame();
+    // Generate Players
+    G.clubs.forEach(c => {
+        for(let p=0; p<22; p++) G.players.push(generatePlayer(c.id));
+    });
+
     initUI();
     showScreen('home');
     document.getElementById('bottom-nav').style.display = 'grid';
+    saveGame();
 }
 
-/** UI CORE **/
+function initUI() {
+    document.getElementById('home-club-name').innerText = G.userClub.name;
+    document.getElementById('home-money').innerText = '$' + G.money.toLocaleString();
+    updateTacticsBoard();
+}
+
 function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('screen-' + id).classList.add('active');
-    
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    const navs = ['home', 'squad', 'transfers', 'club'];
+    
+    const navs = ['home', 'squad', 'market', 'club'];
     const idx = navs.indexOf(id);
     if(idx !== -1) document.querySelectorAll('.nav-item')[idx].classList.add('active');
     
-    G.currentScreen = id;
     refreshData();
 }
 
 function refreshData() {
-    if(!G.userClub) return;
-
     // Home
-    document.getElementById('home-club-title').innerText = G.userClub.name;
-    document.getElementById('home-balance').innerText = '$' + G.money.toLocaleString();
+    const opp = G.clubs[Math.floor(Math.random()*(G.clubs.length-1))];
+    document.getElementById('next-opponent').innerText = `Next: vs ${opp.name}`;
     
-    // League Table
     const sorted = [...G.clubs].sort((a,b) => b.points - a.points || b.gd - a.gd);
-    let html = `<table class="data-table"><tr><th>Club</th><th>P</th><th>GD</th><th>Pts</th></tr>`;
+    let table = `<table style="width:100%; text-align:left; font-size:13px"><tr><th>Club</th><th>Pts</th><th>GD</th></tr>`;
     sorted.forEach((c, i) => {
-        html += `<tr><td>${i+1}. ${c.name}</td><td>${c.wins+c.draws+c.losses}</td><td>${c.gd}</td><td>${c.points}</td></tr>`;
+        table += `<tr><td>${i+1}. ${c.name}</td><td>${c.points}</td><td>${c.gd}</td></tr>`;
     });
-    html += `</table>`;
-    document.getElementById('league-table-container').innerHTML = html;
+    document.getElementById('league-table').innerHTML = table + `</table>`;
 
     // Squad
-    const myPlayers = G.players.filter(p => p.clubId === 'user_club');
-    let sHtml = '';
+    const myPlayers = G.players.filter(p => p.clubId === 'user');
+    let sList = '';
     myPlayers.forEach(p => {
-        sHtml += `<div class="player-row"><span><b>${p.pos}</b> ${p.name}</span> <span>${p.rating} OVR</span></div>`;
+        sList += `<div class="player-card"><span><b>${p.pos}</b> ${p.name}</span> <span>${p.rating}</span></div>`;
     });
-    document.getElementById('squad-list').innerHTML = sHtml;
+    document.getElementById('squad-list').innerHTML = sList;
 
-    // Market (Simple random selection of players from AI clubs)
-    const agents = G.players.filter(p => p.clubId !== 'user_club').slice(0, 10);
-    let tHtml = '';
-    agents.forEach(p => {
-        tHtml += `<div class="player-row"><span>${p.name} (${p.rating})</span> <button class="btn" style="width:auto; margin:0" onclick="buyPlayer('${p.id}')">$${Math.floor(p.value/1000)}k</button></div>`;
+    // Market
+    const market = G.players.filter(p => p.clubId !== 'user').slice(0, 15);
+    let mList = '';
+    market.forEach(p => {
+        mList += `<div class="player-card"><span>${p.name} (${p.rating})</span> <button class="btn" style="width:auto; padding:5px 10px" onclick="buyPlayer('${p.id}')">$${Math.floor(p.value/1000)}k</button></div>`;
     });
-    document.getElementById('transfer-list').innerHTML = tHtml;
+    document.getElementById('market-list').innerHTML = mList;
 
     // Club
-    document.getElementById('club-details-text').innerText = `${G.userClub.name} (${G.userClub.nick})\nSeason: ${G.season}\nBudget: $${G.money.toLocaleString()}`;
+    document.getElementById('club-info').innerText = `Club: ${G.userClub.name}\nLeague: Apex Pro\nBudget: $${G.money.toLocaleString()}`;
+    
+    updateTacticsBoard();
 }
 
-function buyPlayer(pid) {
-    const p = G.players.find(pl => pl.id === pid);
+function buyPlayer(id) {
+    const p = G.players.find(pl => pl.id === id);
     if(G.money >= p.value) {
         G.money -= p.value;
-        p.clubId = 'user_club';
+        p.clubId = 'user';
         alert(`Signed ${p.name}!`);
-        saveGame();
         refreshData();
+        saveGame();
     } else {
-        alert("Insufficient funds!");
+        alert("Not enough money!");
     }
 }
 
-/** MATCH ENGINE (3D + SIM) **/
-let scene, camera, renderer, playersNodes = [], ballNode;
+/** TACTICAL BOARD ENGINE **/
+function updateTacticsBoard() {
+    const canvas = document.getElementById('tactics-canvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+
+    // Draw Pitch
+    ctx.fillStyle = '#1a4d1a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, canvas.width-20, canvas.height-20);
+    ctx.beginPath();
+    ctx.arc(canvas.width/2, canvas.height/2, 50, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.moveTo(canvas.width/2, 10);
+    ctx.lineTo(canvas.width/2, canvas.height-10);
+    ctx.stroke();
+
+    // Draw Players
+    const myPlayers = G.players.filter(p => p.clubId === 'user');
+    myPlayers.slice(0, 11).forEach((p, i) => {
+        const pos = POSITIONS[p.pos];
+        const x = pos.x * canvas.width;
+        const y = (i % 4 === 0) ? 0.2 * canvas.height : (i % 4 === 1) ? 0.4 * canvas.height : (i % 4 === 2) ? 0.6 * canvas.height : 0.8 * canvas.height;
+        
+        ctx.fillStyle = G.userClub.color;
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.name.split(' ')[0], x, y + 22);
+    });
+}
+
+/** 3D MATCH ENGINE PRO **/
+let scene, camera, renderer, pNodes = [], ball;
 
 function init3D() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x228B22);
-    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    scene.background = new THREE.Color(0x1a4d1a);
+    camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.getElementById('match-viewport').appendChild(renderer.domElement);
 
     const light = new THREE.DirectionalLight(0xffffff, 1);
-    light.position.set(5, 10, 5);
+    light.position.set(10, 20, 10);
     scene.add(light);
     scene.add(new THREE.AmbientLight(0x404040));
 
-    // Pitch
-    const pitchGeo = new THREE.PlaneGeometry(60, 40);
-    const pitchMat = new THREE.MeshPhongMaterial({ color: 0x348C31 });
-    const pitch = new THREE.Mesh(pitchGeo, pitchMat);
+    // Stadium Pitch
+    const pitch = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, 40),
+        new THREE.MeshPhongMaterial({ color: 0x2d7d2d })
+    );
     pitch.rotation.x = -Math.PI / 2;
     scene.add(pitch);
 
-    // Ball
-    ballNode = new THREE.Mesh(new THREE.SphereGeometry(0.5), new THREE.MeshPhongMaterial({ color: 0xffffff }));
-    scene.add(ballNode);
+    // Pitch Lines (Simplified)
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const centerCircle = new THREE.Mesh(new THREE.TorusGeometry(5, 0.2, 16, 100), lineMat);
+    centerCircle.rotation.x = Math.PI/2;
+    scene.add(centerCircle);
 
-    camera.position.set(0, 20, 20);
+    ball = new THREE.Mesh(new THREE.SphereGeometry(0.4), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    scene.add(ball);
+
+    camera.position.set(0, 25, 20);
     camera.lookAt(0, 0, 0);
 }
 
 function triggerMatch() {
-    const opponent = G.clubs[Math.floor(Math.random() * (G.clubs.length - 1))];
-    if(opponent.id === 'user_club') return triggerMatch();
-
     document.getElementById('match-viewport').style.display = 'block';
-    document.getElementById('score-home').innerText = `${G.userClub.name} 0`;
-    document.getElementById('score-away').innerText = `${opponent.name} 0`;
-    
     if(!scene) init3D();
-    
-    // Spawn players
-    playersNodes = [];
-    for(let i=0; i<11; i++) {
-        const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.7), new THREE.MeshPhongMaterial({ color: G.userClub.color1 || 0x00ff88 }));
-        p1.position.set(-10 + Math.random()*10, 0.7, -10 + Math.random()*20);
-        scene.add(p1);
-        playersNodes.push(p1);
 
-        const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.7), new THREE.MeshPhongMaterial({ color: opponent.color }));
-        p2.position.set(10 + Math.random()*10, 0.7, -10 + Math.random()*20);
-        scene.add(p2);
-        playersNodes.push(p2);
+    pNodes = [];
+    const userCol = G.userClub.color;
+    const opp = G.clubs.find(c => c.id !== 'user');
+    const oppCol = opp.color;
+
+    // Spawn 22 capsule players
+    for(let i=0; i<22; i++) {
+        const isUser = i < 11;
+        const p = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.5, 1, 4, 8), 
+            new THREE.MeshPhongMaterial({ color: isUser ? userCol : oppCol })
+        );
+        p.position.set(isUser ? -15 + Math.random()*10 : 15 + Math.random()*10, 1, (Math.random()-0.5)*30);
+        scene.add(p);
+        pNodes.push({ mesh: p, team: isUser ? 'H' : 'A' });
     }
 
-    let time = 0;
-    let scoreH = 0, scoreA = 0;
-    const commentary = document.getElementById('commentary-box');
-
-    const matchInterval = setInterval(() => {
+    let time = 0, scoreH = 0, scoreA = 0;
+    const timerInt = setInterval(() => {
         time++;
-        document.getElementById('match-timer').innerText = time + "'";
+        document.getElementById('match-time').innerText = time + "'";
 
-        // Simple AI Movement
-        playersNodes.forEach(p => {
-            p.position.x += (Math.random() - 0.5) * 0.5;
-            p.position.z += (Math.random() - 0.5) * 0.5;
+        // AI Logic: Move towards ball
+        pNodes.forEach(p => {
+            const dir = new THREE.Vector3().subVectors(ball.position, p.mesh.position).normalize();
+            p.mesh.position.addScaledVector(dir, 0.15);
         });
-        ballNode.position.x += (Math.random() - 0.5) * 1;
-        ballNode.position.z += (Math.random() - 0.5) * 1;
+        
+        // Ball physics: Move towards whoever is closest
+        const closest = pNodes[Math.floor(Math.random()*22)];
+        const ballDir = new THREE.Vector3().subVectors(closest.mesh.position, ball.position).normalize();
+        ball.position.addScaledVector(ballDir, 0.2);
 
-        // Random Events
-        if(Math.random() > 0.97) {
-            const isHome = Math.random() > 0.5;
-            if(isHome) scoreH++; else scoreA++;
-            
+        if(Math.random() > 0.99) {
+            const scored = Math.random() > 0.5 ? 'H' : 'A';
+            if(scored === 'H') scoreH++; else scoreA++;
             document.getElementById('score-home').innerText = `${G.userClub.name} ${scoreH}`;
-            document.getElementById('score-away').innerText = `${opponent.name} ${scoreA}`;
-            commentary.innerText = `GOAL!!! ${isHome ? G.userClub.name : opponent.name} strikes it perfectly into the net!`;
-        } else if(Math.random() > 0.98) {
-            commentary.innerText = "Great tackle in the midfield!";
+            document.getElementById('score-away').innerText = `${opp.name} ${scoreA}`;
+            document.getElementById('commentary-box').innerText = `GOAL!!! ${scored === 'H' ? G.userClub.name : opp.name} scores a wondergoal!`;
         }
 
         if(time >= 90) {
-            clearInterval(matchInterval);
-            finishMatch(scoreH, scoreA, opponent);
+            clearInterval(timerInt);
+            finishMatch(scoreH, scoreA, opp);
         }
         renderer.render(scene, camera);
     }, 100);
 }
 
 function finishMatch(sh, sa, opp) {
-    alert(`Match Ended! ${sh} - ${sa}`);
-    
+    alert(`Full Time: ${sh} - ${sa}`);
     G.userClub.points += (sh > sa ? 3 : sh === sa ? 1 : 0);
     G.userClub.gd += (sh - sa);
-    G.userClub.wins += (sh > sa ? 1 : 0);
-    G.userClub.draws += (sh === sa ? 1 : 0);
-    G.userClub.losses += (sh < sa ? 1 : 0);
-
     opp.points += (sa > sh ? 3 : sa === sh ? 1 : 0);
     opp.gd += (sa - sh);
-    opp.wins += (sa > sh ? 1 : 0);
-    opp.draws += (sa === sh ? 1 : 0);
-    opp.losses += (sa < sh ? 1 : 0);
-
-    G.money += 50000; // Match payout
+    G.money += 100000;
     
     document.getElementById('match-viewport').style.display = 'none';
-    // Clean up 3D players
-    playersNodes.forEach(p => scene.remove(p));
-    playersNodes = [];
-    
+    pNodes.forEach(p => scene.remove(p.mesh));
+    pNodes = [];
     saveGame();
     refreshData();
 }
 
-function animate() {
-    requestAnimationFrame(animate);
-    if(renderer) renderer.render(scene, camera);
-}
-animate();
-
-/** DATA PERSISTENCE **/
-function saveGame() {
-    localStorage.setItem('apex_football_save', JSON.stringify(G));
-}
-
+function saveGame() { localStorage.setItem('apex_pro_save', JSON.stringify(G)); }
 function loadGame() {
-    const saved = localStorage.getItem('apex_football_save');
-    if(saved) {
-        G = JSON.parse(saved);
+    const s = localStorage.getItem('apex_pro_save');
+    if(s) {
+        G = JSON.parse(s);
         initUI();
         showScreen('home');
         document.getElementById('bottom-nav').style.display = 'grid';
     }
 }
-
-function resetGame() {
-    if(confirm("Wipe all progress?")) {
-        localStorage.removeItem('apex_football_save');
-        location.reload();
-    }
-}
-
-function exportSave() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(G));
-    const downloadAnchorNode = document.createElement('a');
-    downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", "apex_football_save.json");
-    document.body.appendChild(downloadAnchorNode);
-    downloadAnchorNode.click();
-    downloadAnchorNode.remove();
-}
-
-function initUI() {
-    if(G.userClub) {
-        document.documentElement.style.setProperty('--club-main', G.userClub.color1);
-        document.documentElement.style.setProperty('--club-sec', G.userClub.color2);
-        updatePreview();
-        refreshData();
-    }
-}
+function resetGame() { localStorage.clear(); location.reload(); }
 
 window.onload = () => {
-    updatePreview();
     loadGame();
+    updatePreview();
 };
+
+// Global render loop for 3D
+function loop() {
+    requestAnimationFrame(loop);
+    if(renderer) renderer.render(scene, camera);
+}
+loop();
 </script>
 </body>
 </html>
